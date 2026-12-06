@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build em container docker') {
+            steps {
+                bat 'docker compose -f docker-build.yml up --abort-on-container-exit --exit-code-from build-java'
+            }
+            post {
+                always {
+                    bat 'docker compose -f docker-build.yml down'
+                }
+            }
+        }
+
+        stage('Testes em container docker') {
+            steps {
+                bat 'docker compose -f docker-test.yml up --abort-on-container-exit --exit-code-from test-java'
+            }
+            post {
+                always {
+                    bat 'docker compose -f docker-test.yml down'
+                }
+            }
+        }
+    }
+}
